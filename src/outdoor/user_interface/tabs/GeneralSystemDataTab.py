@@ -251,6 +251,31 @@ class GeneralSystemDataTab(QWidget):
         # import existing data
         self.importData()
 
+    def refreshObjectiveFunctions(self):
+        current_objective = self.objective_combo.currentText()
+
+        lca_objectives = LCACalculationMachine(
+            self.centralDataManager
+        ).getImpactCatNames()
+
+        objectives = [
+            "EBIT: Earnings Before Income Taxes",
+            "NPC: Net Production Costs"
+        ] + lca_objectives
+
+        self.objective_combo.blockSignals(True)
+
+        try:
+            self.objective_combo.clear()
+            self.objective_combo.addItems(objectives)
+
+            if current_objective in objectives:
+                self.objective_combo.setCurrentText(current_objective)
+        finally:
+            self.objective_combo.blockSignals(False)
+
+        self.saveData()
+
     def createSectionTitle(self, text, color="#e1e1e1", centerAlign=False):
         title = QLabel(text)
         title.setObjectName("sectionTitle")

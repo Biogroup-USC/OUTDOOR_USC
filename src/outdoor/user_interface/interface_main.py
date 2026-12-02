@@ -328,8 +328,8 @@ class MainWindow(QMainWindow):  # Inherit from QMainWindow
         # Create the tabs
         welcomeTab = WelcomeTab(centralDataManager=self.centralDataManager)
         projectDescriptionTab = ProjectDescriptionTab(centralDataManager=self.centralDataManager)
-        generalSystemDataTab = GeneralSystemDataTab(centralDataManager=self.centralDataManager,
-                                                    signalManager=self.signalManager)
+        self.generalSystemDataTab = GeneralSystemDataTab(centralDataManager=self.centralDataManager,
+                                                         signalManager=self.signalManager)
         componentsTab = ComponentsTab(centralDataManager=self.centralDataManager, tabManager=self.tabManager)
         reactionsTab = ReactionsTab(centralDataManager=self.centralDataManager)
         utilityTab = UtilityTab(centralDataManager=self.centralDataManager)
@@ -349,7 +349,7 @@ class MainWindow(QMainWindow):  # Inherit from QMainWindow
         # Add tabs to the QTabWidget
         tabWidget.addTab(welcomeTab, "Welcome")
         tabWidget.addTab(projectDescriptionTab, "Project Description")
-        tabWidget.addTab(generalSystemDataTab, "General System Data")
+        tabWidget.addTab(self.generalSystemDataTab, "General System Data")
         tabWidget.addTab(componentsTab, "Chemical Components")
         tabWidget.addTab(reactionsTab, "Reactions")
         tabWidget.addTab(utilityTab, "Utilities")
@@ -620,10 +620,14 @@ class MainWindow(QMainWindow):  # Inherit from QMainWindow
             self.logger.error(f"Excel export failed: {e}")
 
     def setUpLca(self):
-        # create a dialog widget so that we can extract the methodology we want to use to calculate the CF
+        # Create the LCA methodology selection dialog
         dialog = MethodologyLcaDialog(self.centralDataManager)
+
         if dialog.exec_() != QDialog.Accepted:
             return  # user cancelled
+
+        # Refresh the available objective functions
+        self.generalSystemDataTab.refreshObjectiveFunctions()
 
     def _showErrorDialog(self, message, type='Critical', title='Error'):
         """
